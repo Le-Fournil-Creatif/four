@@ -114,7 +114,7 @@ set -g status-position bottom
 set -g window-status-format ''
 set -g window-status-current-format ''
 set -g status-left-length 90
-set -g status-right-length 150
+set -g status-right-length 180
 set -g status-style 'bg=#30271f,fg=#ece3d6'
 set -g message-style 'bg=#f2a541,fg=#1b1713,bold'
 set -g mode-style 'bg=#30271f,fg=#f2a541'

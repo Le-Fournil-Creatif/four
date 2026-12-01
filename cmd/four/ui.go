@@ -42,6 +42,7 @@ type model struct {
 	sessions []Session
 	presence []Presence
 	usage    Quotas
+	host     Host
 	details  map[string]Details
 	detAt    map[string]time.Time
 	prod     map[string]bool
@@ -86,6 +87,7 @@ type (
 		d   Details
 	}
 	usageMsg Quotas
+	hostMsg  Host
 	openMsg  struct {
 		name, msg string
 		err       error
@@ -115,7 +117,7 @@ func newModel(start scr, popup bool, arg string) model {
 }
 
 func (m model) Init() tea.Cmd {
-	cmds := []tea.Cmd{tick(), loadProjectsCmd(), liveCmd(), usageCmd()}
+	cmds := []tea.Cmd{tick(), loadProjectsCmd(), liveCmd(), usageCmd(), hostCmd()}
 	if m.scr == scrSetup {
 		cmds = append(cmds, setupCheckCmd())
 	}
@@ -149,6 +151,8 @@ func usageCmd() tea.Cmd {
 		return usageMsg(cachedQuotas())
 	}
 }
+
+func hostCmd() tea.Cmd { return func() tea.Msg { return hostMsg(hostLoad()) } }
 
 func detailsCmd(dir string) tea.Cmd {
 	return func() tea.Msg { return detailsMsg{dir: dir, d: loadDetails(dir)} }
@@ -338,7 +342,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmds := []tea.Cmd{tick()}
 		sec := time.Time(msg).Unix()
 		if sec%2 == 0 {
-			cmds = append(cmds, liveCmd())
+			cmds = append(cmds, liveCmd(), hostCmd())
 		}
 		if time.Since(m.gitAt) > 15*time.Second {
 			m.gitAt = time.Now()
@@ -393,6 +397,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case detailsMsg:
 		m.details[msg.dir] = msg.d
+		return m, nil
+
+	case hostMsg:
+		m.host = Host(msg)
 		return m, nil
 
 	case usageMsg:

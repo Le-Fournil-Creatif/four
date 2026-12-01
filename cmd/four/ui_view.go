@@ -67,10 +67,12 @@ func (m model) toastLine() (Line, bool) {
 // ── Tableau de bord ─────────────────────────────────────────────────────
 
 func (m model) header() Line {
-	left := []seg{B(" four", cAcc), S("  "+Root, cD)}
+	var warn []seg
 	if m.missing > 0 {
-		left = append(left, S("   ◆ config à finir · c", cWarn))
+		warn = []seg{S("   ◆ config à finir · c", cWarn)}
 	}
+	short := append([]seg{B(" four", cAcc), S("  "+Root, cD)}, warn...)
+	left := append(append([]seg{B(" four", cAcc), S("  "+Root, cD), Sp(5)}, hostSegs(m.host)...), warn...)
 	var right []seg
 	now := time.Now()
 	for _, t := range teammates() {
@@ -84,10 +86,13 @@ func (m model) header() Line {
 	right = append(right, B(me, userColor(me)), Sp(5))
 	right = append(right, usageSegs(m.usage)...)
 	right = append(right, Sp(1))
-	// Étroit : on lâche d'abord les coéquipiers, puis les jauges, puis Codex et
-	// Gemini, puis l'usage.
+	// Étroit : on lâche d'abord les coéquipiers, puis la charge de la machine,
+	// puis les jauges, puis Codex et Gemini, puis l'usage.
 	if segsW(left)+segsW(right)+1 > m.w {
 		right = append(append([]seg{B(me, userColor(me)), Sp(3)}, usageSegs(m.usage)...), Sp(1))
+	}
+	if segsW(left)+segsW(right)+1 > m.w {
+		left = short
 	}
 	if segsW(left)+segsW(right)+1 > m.w {
 		right = append(append([]seg{B(me, userColor(me)), Sp(3)}, usageCompact(m.usage)...), Sp(1))
